@@ -1,4 +1,4 @@
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw4zkMW_7Em-ACRI4TWI_uFcSxHOZfz_WR3G7KtoF4G-uslAwXVEAM6_TTVzuP75JeC/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxsTwKt77ohw5JDwC02VRCJGBJlxqSuGCXGl4A0Udc2ye-v7CYShTDfPrjdqWUm7TsG/exec";
   
 // Estado do sistema
 let usuarioLogado = null;

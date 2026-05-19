@@ -229,12 +229,34 @@
                   <span id="notaTexto">Neutro - Satisfatório</span>
                 </div>
               </div>
-              
-              <!-- CAMPO MENSAGEM -->
+
+              <!-- CAMPO 1 - CAUSA RAIZ -->
               <div class="input-group">
-                <label for="mensagem">Descrição do Feedback</label>
-                <textarea id="mensagem" placeholder="Descreva os pontos abordados no feedback, observações importantes, resultados esperados, etc." required></textarea>
+                <label for="causaRaiz">
+                  <i class="fas fa-search"></i>
+                  1. Qual foi a causa raiz do desvio ou oportunidade identificada?
+                </label>
+                <textarea id="causaRaiz" placeholder="Descreva a causa raiz identificada..." required></textarea>
               </div>
+
+              <!-- CAMPO 2 - AÇÕES E ACORDO -->
+              <div class="input-group">
+                <label for="acoesAcordo">
+                  <i class="fas fa-handshake"></i>
+                  2. Quais ações e acordo realizado com o rep?
+                </label>
+                <textarea id="acoesAcordo" placeholder="Descreva as ações combinadas e o acordo firmado com o colaborador..." required></textarea>
+              </div>
+
+              <!-- CAMPO 3 - PLANO DE ACOMPANHAMENTO -->
+              <div class="input-group">
+                <label for="planoAcompanhamento">
+                  <i class="fas fa-tasks"></i>
+                  3. Qual será o plano de acompanhamento (prazo, ações e qual indicador demonstrará evolução)?
+                </label>
+                <textarea id="planoAcompanhamento" placeholder="Descreva o prazo, as ações planejadas e o indicador de evolução..." required></textarea>
+              </div>
+
             </div>
             
             <!-- SEÇÃO ASSINATURA -->
@@ -273,7 +295,7 @@
               </button>
             </div>
             
-            <!-- LOADER (AGORA SÓ UM) -->
+            <!-- LOADER -->
             <div class="form-loader" id="formLoader" style="display: none;">
               <div class="loader-content">
                 <i class="fas fa-circle-notch fa-spin"></i>
@@ -333,11 +355,14 @@
                   <th>NOTA</th>
                   <th>ENDEREÇO WMS</th>
                   <th>ENDEREÇO TRATADO?</th>
+                  <th>CAUSA RAIZ</th>
+                  <th>AÇÕES E ACORDO</th>
+                  <th>PLANO DE ACOMPANHAMENTO</th>
                 </tr>
               </thead>
               <tbody id="feedbacksTableBody">
                 <tr>
-                  <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-light);">
+                  <td colspan="10" style="text-align: center; padding: 40px; color: var(--text-light);">
                     <i class="fas fa-history" style="font-size: 40px; margin-bottom: 15px; color: #e0e0e0; display: block;"></i>
                     <h4 style="margin-bottom: 10px; color: var(--text-light);">Nenhum feedback carregado</h4>
                     <p style="font-size: 14px;">Clique em "Atualizar" para carregar seus feedbacks</p>
@@ -456,7 +481,6 @@
           <div class="data-value" id="confirmDataHora"></div>
         </div>
         
-        <!-- CAMPO CAD -->
         <div class="data-item">
           <label>CAD</label>
           <div class="data-value" id="confirmCAD"></div>
@@ -491,10 +515,21 @@
           <label>NOTA</label>
           <div class="data-value large" id="confirmNota"></div>
         </div>
-        
+
+        <!-- NOVOS CAMPOS NO MODAL -->
         <div class="data-item full-width">
-          <label>MENSAGEM</label>
-          <div class="data-value" id="confirmMensagem"></div>
+          <label><i class="fas fa-search"></i> 1. CAUSA RAIZ DO DESVIO</label>
+          <div class="data-value" id="confirmCausaRaiz"></div>
+        </div>
+
+        <div class="data-item full-width">
+          <label><i class="fas fa-handshake"></i> 2. AÇÕES E ACORDO COM O REP</label>
+          <div class="data-value" id="confirmAcoesAcordo"></div>
+        </div>
+
+        <div class="data-item full-width">
+          <label><i class="fas fa-tasks"></i> 3. PLANO DE ACOMPANHAMENTO</label>
+          <div class="data-value" id="confirmPlanoAcompanhamento"></div>
         </div>
       </div>
       
@@ -560,6 +595,12 @@
     font-size: 16px;
     color: #333;
     font-weight: 500;
+  }
+
+  /* Estilo adicional para labels das perguntas */
+  .input-group label i {
+    margin-right: 6px;
+    color: #e53935;
   }
 </style>
 

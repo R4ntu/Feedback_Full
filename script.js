@@ -19,9 +19,6 @@ const LINE_WIDTH = 2;
 
 // ===== FUNÇÕES DE LOGIN SEGURO =====
 
-/**
- * Mostra o estado de carregamento no login
- */
 function showLoginLoading() {
   const error = document.getElementById('loginError');
   const success = document.getElementById('loginSuccess');
@@ -36,9 +33,6 @@ function showLoginLoading() {
   }
 }
 
-/**
- * Esconde o estado de carregamento no login
- */
 function hideLoginLoading() {
   const loading = document.getElementById('loginLoading');
   const btn = document.querySelector('#loginForm button[type="submit"]');
@@ -50,9 +44,6 @@ function hideLoginLoading() {
   }
 }
 
-/**
- * Mostra mensagem de erro no login
- */
 function showLoginError(message) {
   const error = document.getElementById('loginError');
   const errorText = document.getElementById('errorText');
@@ -68,9 +59,6 @@ function showLoginError(message) {
   }
 }
 
-/**
- * Mostra mensagem de sucesso no login
- */
 function showLoginSuccess() {
   const success = document.getElementById('loginSuccess');
   if (success) {
@@ -78,9 +66,6 @@ function showLoginSuccess() {
   }
 }
 
-/**
- * Formata o nome do usuário a partir do email
- */
 function formatarNomeUsuario(email) {
   let nome = email.split('@')[0];
   nome = nome.replace(/[._]/g, ' ');
@@ -90,26 +75,20 @@ function formatarNomeUsuario(email) {
     .join(' ');
 }
 
-/**
- * Faz login verificando REALMENTE no Google Sheets (Aba CADASTRO)
- */
 async function fazerLogin(email) {
   try {
     showLoginLoading();
     
-    // Verifica formato básico
     if (!email || !email.includes('@')) {
       hideLoginLoading();
       return { success: false, message: "Email inválido." };
     }
 
-    // PREPARAÇÃO: Cria os dados para enviar ao GS
     const payload = {
       action: 'login',
       email: email.trim()
     };
 
-    // ENVIO: Manda os dados para o Google Script
     const response = await fetch(SCRIPT_URL, {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -119,7 +98,6 @@ async function fazerLogin(email) {
       throw new Error(`Erro HTTP: ${response.status}`);
     }
 
-    // RESPOSTA: Recebe o "Sim" ou "Não" da planilha
     const resultado = await response.json();
     
     hideLoginLoading();
@@ -135,11 +113,7 @@ async function fazerLogin(email) {
   }
 }
 
-/**
- * Processa o login completo
- */
 async function processarLogin(email) {
-  // Validar formato do email
   if (!email.includes('@') || !email.includes('.')) {
     showLoginError("Por favor, insira um e-mail válido");
     return;
@@ -148,23 +122,18 @@ async function processarLogin(email) {
   const resultado = await fazerLogin(email);
   
   if (resultado.success) {
-    // Login bem-sucedido
     usuarioLogado = {
       email: email,
       nome: resultado.nome
     };
     
-    // Mostrar mensagem de sucesso
     showLoginSuccess();
     
-    // Aguardar um pouco para mostrar a mensagem de sucesso
     setTimeout(() => {
-      // Transição para o app
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('appScreen').style.display = 'block';
       document.getElementById('loggedUser').textContent = usuarioLogado.nome;
       
-      // Inicializar componentes do sistema
       initializeSignature();
       carregarColaboradores();
       updateNotaDisplay(document.getElementById('nota').value);
@@ -173,30 +142,23 @@ async function processarLogin(email) {
     }, 1000);
     
   } else {
-    // Login falhou
     showLoginError(resultado.message || "E-mail não autorizado no sistema");
   }
 }
 
-/**
- * Verifica se há sessão ativa e restaura
- */
 async function verificarSessaoAtiva() {
   const usuarioSalvo = sessionStorage.getItem('feedback_usuario');
   if (usuarioSalvo) {
     try {
       usuarioLogado = JSON.parse(usuarioSalvo);
       
-      // Fazer verificação rápida
       const resultado = await fazerLogin(usuarioLogado.email);
       
       if (resultado.success) {
-        // Login automático bem-sucedido
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('appScreen').style.display = 'block';
         document.getElementById('loggedUser').textContent = usuarioLogado.nome;
         
-        // Inicializar componentes
         setTimeout(() => {
           initializeSignature();
           carregarColaboradores();
@@ -206,7 +168,6 @@ async function verificarSessaoAtiva() {
         }, 100);
         return true;
       } else {
-        // Sessão expirada ou não autorizada
         sessionStorage.removeItem('feedback_usuario');
         usuarioLogado = null;
         document.getElementById('loginScreen').style.display = 'block';
@@ -214,7 +175,6 @@ async function verificarSessaoAtiva() {
         return false;
       }
     } catch (error) {
-      // Erro ao recuperar sessão
       sessionStorage.removeItem('feedback_usuario');
       document.getElementById('loginScreen').style.display = 'block';
       document.getElementById('appScreen').style.display = 'none';
@@ -226,25 +186,19 @@ async function verificarSessaoAtiva() {
 
 // ===== INICIALIZAÇÃO DO SISTEMA =====
 
-// Evento de submit do formulário de login
 document.getElementById('loginForm').addEventListener('submit', async function(e) {
   e.preventDefault();
-  
   const email = document.getElementById('loginEmail').value.trim();
   await processarLogin(email);
 });
 
-// Inicialização ao carregar a página
 window.addEventListener('load', async function() {
-  // Verificar se já está logado
   const temSessao = await verificarSessaoAtiva();
   
   if (!temSessao) {
-    // Não está logado
     document.getElementById('loginScreen').style.display = 'block';
     document.getElementById('appScreen').style.display = 'none';
     
-    // Focar no campo de email
     setTimeout(() => {
       document.getElementById('loginEmail').focus();
     }, 500);
@@ -269,7 +223,6 @@ function setupMobileNavigation() {
     document.body.style.overflow = 'auto';
   });
   
-  // Fechar menu ao clicar em um link
   document.querySelectorAll('.nav-link').forEach(link => {
     link.addEventListener('click', function() {
       if (window.innerWidth < 768) {
@@ -290,25 +243,20 @@ function setupNavigation() {
       
       const pageId = this.getAttribute('data-page');
       
-      // Remover classe active de todos
       navLinks.forEach(l => l.classList.remove('active'));
-      // Adicionar classe active ao link clicado
       this.classList.add('active');
       
-      // Esconder todas as páginas
       document.querySelectorAll('.page-content').forEach(page => {
         page.style.display = 'none';
         page.classList.remove('active');
       });
       
-      // Mostrar página selecionada
       const targetPage = document.getElementById(`page-${pageId}`);
       if (targetPage) {
         targetPage.style.display = 'block';
         targetPage.classList.add('active');
       }
       
-      // Carregar dados específicos da página
       switch(pageId) {
         case 'meus-feedbacks':
           carregarMeusFeedbacks();
@@ -317,13 +265,11 @@ function setupNavigation() {
           gerarRelatorios();
           break;
         case 'feedback':
-          // Já está carregado
           break;
       }
     });
   });
   
-  // Botão de logout
   document.getElementById('btnLogout').addEventListener('click', function(e) {
     e.preventDefault();
     logout();
@@ -348,13 +294,11 @@ function logout() {
       document.getElementById('appScreen').style.display = 'none';
       document.getElementById('loginEmail').value = '';
       
-      // Limpar mensagens de feedback
       const error = document.getElementById('loginError');
       const success = document.getElementById('loginSuccess');
       if (error) error.style.display = 'none';
       if (success) success.style.display = 'none';
       
-      // Focar no campo de email
       setTimeout(() => {
         document.getElementById('loginEmail').focus();
       }, 300);
@@ -390,7 +334,6 @@ function updateNotaDisplay(valor) {
   
   notaValue.style.background = cor;
   
-  // Atualizar indicador se existir
   if (notaIndicator) {
     if (valor <= 3) {
       notaIndicator.style.background = 'var(--shoppe-red)';
@@ -401,7 +344,6 @@ function updateNotaDisplay(valor) {
     }
   }
   
-  // Atualizar texto se existir
   if (notaTexto) {
     notaTexto.textContent = texto;
   }
@@ -536,6 +478,7 @@ function getSignatureDataURL() {
 }
 
 // ===== FUNÇÕES DO MODAL =====
+// FIX: substituídas referências a 'mensagem' pelos 3 novos campos
 function preencherModalConfirmacao() {
   const agora = new Date();
   const dataFormatada = agora.toLocaleDateString('pt-BR', {
@@ -555,10 +498,14 @@ function preencherModalConfirmacao() {
   document.getElementById('confirmEndereco').textContent = document.getElementById('endereco').value || "Não informado";
   document.getElementById('confirmEnderecoTratado').textContent = document.getElementById('enderecoTratado').value || "Não selecionado";
   document.getElementById('confirmNota').textContent = document.getElementById('nota').value + '/10';
-  
-  // Limitar mensagem se for muito longa
-  const mensagem = document.getElementById('mensagem').value;
-  document.getElementById('confirmMensagem').textContent = mensagem || "Não informada";
+
+  // FIX: 3 novos campos no lugar de 'mensagem'
+  document.getElementById('confirmCausaRaiz').textContent =
+    document.getElementById('causaRaiz').value || "Não informada";
+  document.getElementById('confirmAcoesAcordo').textContent =
+    document.getElementById('acoesAcordo').value || "Não informadas";
+  document.getElementById('confirmPlanoAcompanhamento').textContent =
+    document.getElementById('planoAcompanhamento').value || "Não informado";
   
   // Assinatura
   const signatureData = getSignatureDataURL();
@@ -589,6 +536,7 @@ function esconderModal() {
 }
 
 // ===== FUNÇÃO PARA CARREGAR COLABORADORES =====
+// FIX: trata resposta que não é array (ex: objeto de erro do GAS)
 function carregarColaboradores() {
   const select = document.getElementById('colaborador');
   select.innerHTML = '<option value="">Carregando lista de colaboradores...</option>';
@@ -597,11 +545,20 @@ function carregarColaboradores() {
   fetch(SCRIPT_URL + "?getLista=true")
     .then(response => response.json())
     .then(lista => {
+      // FIX: verifica se é realmente um array antes de chamar forEach
+      if (!Array.isArray(lista)) {
+        console.error("Resposta inesperada da API (não é array):", lista);
+        select.innerHTML = '<option value="">Erro ao carregar. Tente atualizar a página.</option>';
+        return;
+      }
+
       select.innerHTML = '<option value="">Selecione o colaborador...</option>';
+
       if (lista.length === 0) {
         select.innerHTML = '<option value="">Nenhum colaborador encontrado</option>';
         return;
       }
+
       lista.forEach(item => {
         let opt = document.createElement('option');
         let textoCompleto = item.matricula + " - " + item.nome;
@@ -609,6 +566,7 @@ function carregarColaboradores() {
         opt.text = textoCompleto;
         select.appendChild(opt);
       });
+
       select.disabled = false;
       select.style.background = "white";
       select.style.borderColor = "#e0e0e0";
@@ -648,7 +606,6 @@ document.getElementById('btnCancelar').addEventListener('click', function() {
 });
 
 document.getElementById('btnConfirmar').addEventListener('click', async function() {
-  // Verificar novamente a assinatura
   if (isSignatureEmpty()) {
     Swal.fire({
       icon: 'warning',
@@ -665,6 +622,7 @@ document.getElementById('btnConfirmar').addEventListener('click', async function
 });
 
 // ===== FUNÇÃO DE ENVIO REAL =====
+// FIX: substitui 'mensagem' pelos 3 novos campos
 async function enviarFeedback() {
   if (enviando || !usuarioLogado || isSignatureEmpty()) return;
   
@@ -680,7 +638,10 @@ async function enviarFeedback() {
       endereco: document.getElementById('endereco').value,
       enderecoTratado: document.getElementById('enderecoTratado').value,
       nota: document.getElementById('nota').value,
-      mensagem: document.getElementById('mensagem').value,
+      // FIX: 3 novos campos no lugar de 'mensagem'
+      causaRaiz: document.getElementById('causaRaiz').value,
+      acoesAcordo: document.getElementById('acoesAcordo').value,
+      planoAcompanhamento: document.getElementById('planoAcompanhamento').value,
       assinatura: getSignatureDataURL(),
       usuario: usuarioLogado.email
     };
@@ -769,11 +730,16 @@ function erroEnvio(error) {
   finalizarEnvio();
 }
 
+// FIX: limpa os 3 novos campos ao invés de 'mensagem'
 function limparFormulario() {
   document.getElementById('feedbackForm').reset();
   clearSignature();
   updateNotaDisplay(5);
   document.getElementById('colaborador').disabled = false;
+  // FIX: garantia extra de limpeza dos 3 campos
+  document.getElementById('causaRaiz').value = '';
+  document.getElementById('acoesAcordo').value = '';
+  document.getElementById('planoAcompanhamento').value = '';
 }
 
 function mostrarErroSessao() {
@@ -813,17 +779,13 @@ function alternarVisualizacao() {
   const isMobile = window.innerWidth < 768;
   
   if (isMobile) {
-    // Em mobile, alterna entre mostrar/ocultar descrição
     document.querySelectorAll('.feedback-card').forEach(card => {
       const messagePreview = card.querySelector('.message-preview');
       if (messagePreview) {
         messagePreview.style.display = messagePreview.style.display === 'none' ? '-webkit-box' : 'none';
       }
     });
-    
-    toggleBtn.innerHTML = `<i class="fas fa-${messagePreview.style.display === 'none' ? 'eye' : 'eye-slash'}"></i> ${messagePreview.style.display === 'none' ? 'Ver' : 'Ocultar'} Detalhes`;
   } else {
-    // Em desktop, alterna entre cards e tabela
     visualizacaoAtual = visualizacaoAtual === 'cards' ? 'tabela' : 'cards';
     
     if (visualizacaoAtual === 'cards') {
@@ -864,7 +826,7 @@ async function carregarMeusFeedbacks() {
   
   feedbacksTableBody.innerHTML = `
     <tr>
-      <td colspan="7" style="text-align: center; padding: 30px;">
+      <td colspan="10" style="text-align: center; padding: 30px;">
         <div class="loader" style="display: block;">
           <i class="fas fa-circle-notch"></i>
           Carregando seus feedbacks...
@@ -895,6 +857,7 @@ async function carregarMeusFeedbacks() {
   }
 }
 
+// FIX: cards agora mostram os 3 novos campos
 function renderizarFeedbacksMobile() {
   const startIndex = (currentFeedbacksPage - 1) * feedbacksPerPage;
   const endIndex = Math.min(startIndex + feedbacksPerPage, meusFeedbacks.length);
@@ -908,7 +871,6 @@ function renderizarFeedbacksMobile() {
     const dataFormatada = new Date(feedback.data).toLocaleDateString('pt-BR');
     const horaFormatada = new Date(feedback.data).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     
-    // Extrair apenas o nome do colaborador (remover matrícula)
     let colaboradorNome = feedback.colaborador;
     if (feedback.colaborador && feedback.colaborador.includes('-')) {
       const parts = feedback.colaborador.split('-');
@@ -932,12 +894,10 @@ function renderizarFeedbacksMobile() {
             <div class="info-label">CAD</div>
             <div class="info-value">${feedback.cad || 'N/A'}</div>
           </div>
-          
           <div class="info-item">
             <div class="info-label">Colaborador</div>
             <div class="info-value">${colaboradorNome}</div>
           </div>
-          
           <div class="info-item">
             <div class="info-label">Tipo</div>
             <div>
@@ -946,7 +906,6 @@ function renderizarFeedbacksMobile() {
               </span>
             </div>
           </div>
-          
           <div class="info-item">
             <div class="info-label">Nota</div>
             <div>
@@ -955,12 +914,10 @@ function renderizarFeedbacksMobile() {
               </span>
             </div>
           </div>
-          
           <div class="info-item">
             <div class="info-label">Endereço WMS</div>
             <div class="info-value">${feedback.endereco || 'N/A'}</div>
           </div>
-          
           <div class="info-item">
             <div class="info-label">Status</div>
             <div>
@@ -970,12 +927,19 @@ function renderizarFeedbacksMobile() {
             </div>
           </div>
         </div>
-        
+
+        <!-- FIX: 3 novos campos no card -->
         <div class="feedback-message">
-          <div class="info-label">Descrição</div>
-          <div class="message-preview">
-            ${feedback.mensagem || 'Sem descrição'}
-          </div>
+          <div class="info-label" style="margin-bottom:4px;">🔍 Causa Raiz</div>
+          <div class="message-preview">${feedback.causaRaiz || 'Não informada'}</div>
+        </div>
+        <div class="feedback-message" style="margin-top:8px;">
+          <div class="info-label" style="margin-bottom:4px;">🤝 Ações e Acordo</div>
+          <div class="message-preview">${feedback.acoesAcordo || 'Não informadas'}</div>
+        </div>
+        <div class="feedback-message" style="margin-top:8px;">
+          <div class="info-label" style="margin-bottom:4px;">📋 Plano de Acompanhamento</div>
+          <div class="message-preview">${feedback.planoAcompanhamento || 'Não informado'}</div>
         </div>
       </div>
     `;
@@ -985,6 +949,7 @@ function renderizarFeedbacksMobile() {
   renderizarPaginacao(totalPages);
 }
 
+// FIX: tabela agora mostra os 3 novos campos (10 colunas)
 function renderizarFeedbacksDesktop() {
   const startIndex = (currentFeedbacksPage - 1) * feedbacksPerPage;
   const endIndex = Math.min(startIndex + feedbacksPerPage, meusFeedbacks.length);
@@ -996,7 +961,6 @@ function renderizarFeedbacksDesktop() {
     const dataFormatada = new Date(feedback.data).toLocaleDateString('pt-BR');
     const horaFormatada = new Date(feedback.data).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     
-    // Extrair apenas o nome do colaborador (remover matrícula)
     let colaboradorNome = feedback.colaborador;
     if (feedback.colaborador && feedback.colaborador.includes('-')) {
       const parts = feedback.colaborador.split('-');
@@ -1029,6 +993,9 @@ function renderizarFeedbacksDesktop() {
             ${feedback.status || 'N/A'}
           </span>
         </td>
+        <td style="font-size:12px; max-width:150px;">${feedback.causaRaiz || 'N/A'}</td>
+        <td style="font-size:12px; max-width:150px;">${feedback.acoesAcordo || 'N/A'}</td>
+        <td style="font-size:12px; max-width:150px;">${feedback.planoAcompanhamento || 'N/A'}</td>
       </tr>
     `;
   });
@@ -1054,7 +1021,7 @@ function mostrarFeedbacksVazios() {
   
   feedbacksTableBody.innerHTML = `
     <tr>
-      <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-light);">
+      <td colspan="10" style="text-align: center; padding: 40px; color: var(--text-light);">
         <i class="fas fa-inbox" style="font-size: 40px; margin-bottom: 15px; color: #e0e0e0; display: block;"></i>
         <h4 style="margin-bottom: 10px; color: var(--text-light);">Nenhum feedback encontrado</h4>
         <p style="font-size: 14px;">Você ainda não registrou nenhum feedback no sistema.</p>
@@ -1083,7 +1050,7 @@ function mostrarErroFeedbacks(error) {
   
   feedbacksTableBody.innerHTML = `
     <tr>
-      <td colspan="7" style="text-align: center; padding: 40px; color: var(--shoppe-red);">
+      <td colspan="10" style="text-align: center; padding: 40px; color: var(--shoppe-red);">
         <i class="fas fa-exclamation-triangle" style="font-size: 40px; margin-bottom: 15px; display: block;"></i>
         <h4 style="margin-bottom: 10px; color: var(--shoppe-red);">Erro ao carregar feedbacks</h4>
         <p style="font-size: 14px;">${error.message || 'Não foi possível carregar seus feedbacks.'}</p>
@@ -1130,7 +1097,6 @@ function renderizarPaginacao(totalPages) {
         <div class="page-numbers">
   `;
   
-  // Gerar números de página
   const maxVisiblePages = window.innerWidth < 480 ? 3 : 5;
   let startPage = Math.max(1, currentFeedbacksPage - Math.floor(maxVisiblePages / 2));
   let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
@@ -1179,7 +1145,6 @@ function mudarPagina(pagina) {
     currentFeedbacksPage = pagina;
     renderizarFeedbacksMobile();
     renderizarFeedbacksDesktop();
-    // Scroll para o topo
     document.querySelector('.feedbacks-container').scrollIntoView({ behavior: 'smooth' });
   }
 }
@@ -1250,15 +1215,12 @@ async function gerarRelatorios() {
 function atualizarEstatisticas() {
   if (!meusFeedbacks || meusFeedbacks.length === 0) return;
   
-  // Total de feedbacks
   document.getElementById('totalFeedbacks').textContent = meusFeedbacks.length;
   
-  // Nota média
   const totalNota = meusFeedbacks.reduce((sum, f) => sum + parseFloat(f.nota || 0), 0);
   const avgNota = (totalNota / meusFeedbacks.length).toFixed(1);
   document.getElementById('avgNota').textContent = avgNota;
   
-  // Tipo mais comum
   const tipoCounts = {};
   meusFeedbacks.forEach(f => {
     tipoCounts[f.tipo] = (tipoCounts[f.tipo] || 0) + 1;
@@ -1273,7 +1235,6 @@ function atualizarEstatisticas() {
   });
   document.getElementById('topTipo').textContent = topTipo.substring(0, 12) + (topTipo.length > 12 ? '...' : '');
   
-  // Taxa de conclusão (endereços tratados)
   const concluidos = meusFeedbacks.filter(f => f.status === 'Concluido' || f.status === 'Concluído').length;
   const completionRate = Math.round((concluidos / meusFeedbacks.length) * 100);
   document.getElementById('completionRate').textContent = `${completionRate}%`;
@@ -1281,29 +1242,22 @@ function atualizarEstatisticas() {
 
 function renderizarGraficos() {
   const chartsGrid = document.getElementById('chartsGrid');
-  
-  // Limpar gráficos existentes
   chartsGrid.innerHTML = '';
   
-  // Dados para gráficos
   const tipoCounts = {};
   const notaCounts = {};
   const statusCounts = {};
   const notasPorMes = {};
   
   meusFeedbacks.forEach(feedback => {
-    // Contagem por tipo
     tipoCounts[feedback.tipo] = (tipoCounts[feedback.tipo] || 0) + 1;
     
-    // Contagem por nota
     const nota = parseInt(feedback.nota);
     notaCounts[nota] = (notaCounts[nota] || 0) + 1;
     
-    // Contagem por status
     const status = feedback.status || 'Não informado';
     statusCounts[status] = (statusCounts[status] || 0) + 1;
     
-    // Notas por mês
     const data = new Date(feedback.data);
     const mesAno = `${data.getMonth() + 1}/${data.getFullYear()}`;
     if (!notasPorMes[mesAno]) {
@@ -1313,7 +1267,6 @@ function renderizarGraficos() {
     notasPorMes[mesAno].count += 1;
   });
   
-  // Paleta extra de cores para evitar duplicatas (30 cores distintas)
   const paletaExtra = [
     '#3366cc', '#dc3912', '#ff9900', '#109618', '#990099', '#0099c6', 
     '#dd4477', '#66aa00', '#b82e2e', '#316395', '#994499', '#22aa99', 
@@ -1322,17 +1275,14 @@ function renderizarGraficos() {
     '#9c5935', '#a9c413', '#2a778d', '#668d1c', '#bea413', '#0c5922'
   ];
 
-  // Gráfico 1: Distribuição por Tipo de Feedback
   const tiposLabels = Object.keys(tipoCounts);
   const tiposData = Object.values(tipoCounts);
-  
-  // Gera as cores
   const tiposCores = tiposLabels.map((tipo, index) => {
-      const corPadrao = getCorPorTipo(tipo);
-      if (corPadrao === '#757575') {
-          return paletaExtra[index % paletaExtra.length];
-      }
-      return corPadrao;
+    const corPadrao = getCorPorTipo(tipo);
+    if (corPadrao === '#757575') {
+      return paletaExtra[index % paletaExtra.length];
+    }
+    return corPadrao;
   });
   
   chartsGrid.innerHTML += `
@@ -1346,7 +1296,6 @@ function renderizarGraficos() {
     </div>
   `;
   
-  // Gráfico 2: Distribuição por Nota
   const notasLabels = Object.keys(notaCounts).sort((a, b) => a - b);
   const notasData = notasLabels.map(nota => notaCounts[nota]);
   const notasCores = notasLabels.map(nota => getCorPorNotaCSS(parseInt(nota)));
@@ -1362,7 +1311,6 @@ function renderizarGraficos() {
     </div>
   `;
   
-  // Gráfico 3: Status dos Endereços
   const statusLabels = Object.keys(statusCounts);
   const statusData = Object.values(statusCounts);
   const statusCores = statusLabels.map(status => getCorPorStatus(status));
@@ -1370,7 +1318,7 @@ function renderizarGraficos() {
   chartsGrid.innerHTML += `
     <div class="chart-container">
       <div class="chart-header">
-        <h4><i class="fas fa-check-circle"></i> Endereço Tratado ?</h4>
+        <h4><i class="fas fa-check-circle"></i> Endereço Tratado?</h4>
       </div>
       <div class="chart-wrapper">
         <canvas id="chartStatus"></canvas>
@@ -1378,7 +1326,6 @@ function renderizarGraficos() {
     </div>
   `;
   
-  // Gráfico 4: Evolução da Nota Média por Mês
   const mesesLabels = Object.keys(notasPorMes).sort((a, b) => {
     const [mesA, anoA] = a.split('/').map(Number);
     const [mesB, anoB] = b.split('/').map(Number);
@@ -1399,9 +1346,7 @@ function renderizarGraficos() {
     </div>
   `;
   
-  // Renderizar gráficos após o DOM ser atualizado
   setTimeout(() => {
-    // Gráfico de pizza - Tipos
     new Chart(document.getElementById('chartTipos'), {
       type: 'pie',
       data: {
@@ -1419,60 +1364,31 @@ function renderizarGraficos() {
         plugins: {
           legend: {
             position: window.innerWidth < 768 ? 'bottom' : 'right',
-            labels: {
-              padding: 15,
-              usePointStyle: true,
-              font: {
-                size: window.innerWidth < 768 ? 10 : 11
-              }
-            }
+            labels: { padding: 15, usePointStyle: true, font: { size: window.innerWidth < 768 ? 10 : 11 } }
           }
         }
       }
     });
     
-    // Gráfico de barras - Notas
     new Chart(document.getElementById('chartNotas'), {
       type: 'bar',
       data: {
         labels: notasLabels.map(n => `${n}/10`),
-        datasets: [{
-          label: 'Quantidade',
-          data: notasData,
-          backgroundColor: notasCores,
-          borderWidth: 0
-        }]
+        datasets: [{ label: 'Quantidade', data: notasData, backgroundColor: notasCores, borderWidth: 0 }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        scales: {
-          y: {
-            beginAtZero: true,
-            ticks: {
-              stepSize: 1
-            }
-          }
-        },
-        plugins: {
-          legend: {
-            display: false
-          }
-        }
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+        plugins: { legend: { display: false } }
       }
     });
     
-    // Gráfico de doughnut - Status
     new Chart(document.getElementById('chartStatus'), {
       type: 'doughnut',
       data: {
         labels: statusLabels,
-        datasets: [{
-          data: statusData,
-          backgroundColor: statusCores,
-          borderWidth: 1,
-          borderColor: '#ffffff'
-        }]
+        datasets: [{ data: statusData, backgroundColor: statusCores, borderWidth: 1, borderColor: '#ffffff' }]
       },
       options: {
         responsive: true,
@@ -1481,19 +1397,12 @@ function renderizarGraficos() {
         plugins: {
           legend: {
             position: window.innerWidth < 768 ? 'bottom' : 'right',
-            labels: {
-              padding: 10,
-              usePointStyle: true,
-              font: {
-                size: window.innerWidth < 768 ? 10 : 11
-              }
-            }
+            labels: { padding: 10, usePointStyle: true, font: { size: window.innerWidth < 768 ? 10 : 11 } }
           }
         }
       }
     });
     
-    // Gráfico de linha - Evolução
     new Chart(document.getElementById('chartEvolucao'), {
       type: 'line',
       data: {
@@ -1515,21 +1424,8 @@ function renderizarGraficos() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        scales: {
-          y: {
-            beginAtZero: false,
-            min: 0,
-            max: 10,
-            ticks: {
-              stepSize: 1
-            }
-          }
-        },
-        plugins: {
-          legend: {
-            position: 'top'
-          }
-        }
+        scales: { y: { beginAtZero: false, min: 0, max: 10, ticks: { stepSize: 1 } } },
+        plugins: { legend: { position: 'top' } }
       }
     });
   }, 100);
@@ -1567,6 +1463,7 @@ function getCorPorStatus(status) {
 }
 
 // ===== FUNÇÃO PARA EXPORTAR PDF =====
+// FIX: usa os 3 novos campos no lugar de 'mensagem'
 async function exportarFeedbacksPDF() {
   if (!meusFeedbacks || meusFeedbacks.length === 0) {
     Swal.fire({
@@ -1578,7 +1475,6 @@ async function exportarFeedbacksPDF() {
     return;
   }
   
-  // Perguntar ao usuário o que exportar
   const { value: exportType } = await Swal.fire({
     title: 'Exportar Feedbacks',
     text: 'Exportar página atual ou todos os feedbacks?',
@@ -1589,15 +1485,10 @@ async function exportarFeedbacksPDF() {
     confirmButtonColor: '#2196f3',
     cancelButtonColor: '#6c757d',
     input: 'radio',
-    inputOptions: {
-      'current': 'Página atual',
-      'all': 'Todos os feedbacks'
-    },
+    inputOptions: { 'current': 'Página atual', 'all': 'Todos os feedbacks' },
     inputValue: 'current',
     inputValidator: (value) => {
-      if (!value) {
-        return 'Você precisa escolher uma opção!';
-      }
+      if (!value) return 'Você precisa escolher uma opção!';
     }
   });
   
@@ -1611,75 +1502,48 @@ async function exportarFeedbacksPDF() {
   });
   
   try {
-    // Verificar se jsPDF está disponível
     if (typeof jspdf === 'undefined') {
       throw new Error('Biblioteca jsPDF não carregada');
     }
     
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({
-      orientation: 'portrait',
-      unit: 'mm',
-      format: 'a4'
-    });
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
     
     const pageWidth = doc.internal.pageSize.width;
     const pageHeight = doc.internal.pageSize.height;
     const margin = 15;
     const contentWidth = pageWidth - (margin * 2);
     
-    // FUNÇÃO AUXILIAR: Converter qualquer valor para string segura
     const safeText = (value) => {
-      if (value === null || value === undefined || value === '') {
-        return 'N/A';
-      }
-      if (typeof value === 'number') {
-        return value.toString();
-      }
-      if (typeof value === 'boolean') {
-        return value ? 'Sim' : 'Não';
-      }
+      if (value === null || value === undefined || value === '') return 'N/A';
+      if (typeof value === 'number') return value.toString();
+      if (typeof value === 'boolean') return value ? 'Sim' : 'Não';
       if (typeof value === 'object') {
-        try {
-          return JSON.stringify(value);
-        } catch {
-          return '[Objeto]';
-        }
+        try { return JSON.stringify(value); } catch { return '[Objeto]'; }
       }
       return String(value).trim();
     };
     
-    // Determinar quais feedbacks exportar
-    let feedbacksToExport;
-    let exportInfo;
-    let startIndex;
-    let endIndex;
-    
-    // Usar valores padrão se as variáveis não existirem
     const currentPage = window.currentFeedbacksPage || 1;
     const perPage = window.feedbacksPerPage || 10;
+    let feedbacksToExport, exportInfo, startIndex, endIndex;
     
     if (exportType === 'current') {
-      // Pega apenas os feedbacks da página atual
       startIndex = (currentPage - 1) * perPage;
       endIndex = Math.min(startIndex + perPage, meusFeedbacks.length);
       feedbacksToExport = meusFeedbacks.slice(startIndex, endIndex);
       exportInfo = `Página ${currentPage} (${feedbacksToExport.length} feedbacks)`;
     } else {
-      // Pega todos os feedbacks
       feedbacksToExport = meusFeedbacks;
       exportInfo = `Todos os feedbacks (${feedbacksToExport.length} no total)`;
     }
     
-    // Função para adicionar cabeçalho em todas as páginas
     const addHeader = () => {
-      // Cabeçalho
       doc.setFontSize(18);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(229, 57, 53);
       doc.text('RELATÓRIO DE FEEDBACKS', pageWidth / 2, margin, { align: 'center' });
       
-      // Informações
       doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(100, 100, 100);
@@ -1687,269 +1551,167 @@ async function exportarFeedbacksPDF() {
       doc.text(`Usuário: ${safeText(usuarioLogado?.nome || 'Usuário')}`, margin, margin + 13);
       doc.text(safeText(exportInfo), pageWidth - margin, margin + 8, { align: 'right' });
       
-      // Adicionar informações específicas se for página atual
-      if (exportType === 'current') {
-        doc.text(`Posição: ${startIndex + 1} a ${endIndex} de ${meusFeedbacks.length}`, pageWidth - margin, margin + 13, { align: 'right' });
-      }
-      
-      // Linha divisória
       doc.setDrawColor(229, 57, 53);
       doc.setLineWidth(0.5);
       doc.line(margin, margin + 18, pageWidth - margin, margin + 18);
     };
     
-    // Adicionar cabeçalho na primeira página
     addHeader();
-    
     let yPosition = margin + 25;
     
-    // Verificar se há feedbacks para exportar
     if (feedbacksToExport.length === 0) {
       loadingSwal.close();
-      Swal.fire({
-        icon: 'warning',
-        title: 'Nenhum Feedback',
-        text: 'Não há feedbacks para exportar na seleção escolhida.',
-        confirmButtonColor: '#ff6f00'
-      });
+      Swal.fire({ icon: 'warning', title: 'Nenhum Feedback', text: 'Não há feedbacks para exportar.', confirmButtonColor: '#ff6f00' });
       return;
     }
     
-    // Adicionar cada feedback - usando for loop em vez de forEach para melhor controle
     for (let index = 0; index < feedbacksToExport.length; index++) {
       const feedback = feedbacksToExport[index];
       
-      // Verificar se precisa de nova página
-      if (yPosition > pageHeight - 30) {
+      if (yPosition > pageHeight - 60) {
         doc.addPage();
         yPosition = margin;
-        // Adicionar cabeçalho na nova página
-        doc.setFontSize(18);
-        doc.setFont('helvetica', 'bold');
-        doc.setTextColor(229, 57, 53);
-        doc.text('RELATÓRIO DE FEEDBACKS', pageWidth / 2, margin, { align: 'center' });
+        addHeader();
         yPosition = margin + 25;
       }
       
-      // Formatar data e hora com tratamento de erro
-      let dataFormatada = 'Data inválida';
-      let horaFormatada = '';
+      let dataFormatada = 'Data inválida', horaFormatada = '';
       try {
         const dataObj = new Date(feedback.data);
         if (!isNaN(dataObj.getTime())) {
           dataFormatada = dataObj.toLocaleDateString('pt-BR');
           horaFormatada = dataObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
         }
-      } catch (e) {
-        console.warn('Erro ao formatar data:', e);
-      }
+      } catch (e) {}
       
-      // Determinar número do feedback
-      let feedbackNumber;
-      if (exportType === 'current') {
-        feedbackNumber = startIndex + index + 1;
-      } else {
-        feedbackNumber = index + 1;
-      }
+      const feedbackNumber = exportType === 'current' ? startIndex + index + 1 : index + 1;
       
-      // Título do feedback
+      // Cabeçalho do card
       doc.setFontSize(11);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(33, 33, 33);
       doc.text(`Feedback #${feedbackNumber}`, margin, yPosition);
-      
-      // Data e hora - USAR safeText() aqui
       doc.setFontSize(8);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(100, 100, 100);
-      const dataHoraTexto = horaFormatada ? `${dataFormatada} ${horaFormatada}` : dataFormatada;
-      doc.text(safeText(dataHoraTexto), pageWidth - margin, yPosition, { align: 'right' });
-      
+      doc.text(safeText(horaFormatada ? `${dataFormatada} ${horaFormatada}` : dataFormatada), pageWidth - margin, yPosition, { align: 'right' });
       yPosition += 7;
       
-      // Informações - Colaborador
+      // Colaborador e Tipo
+      let colaboradorNome = safeText(feedback.colaborador);
+      if (feedback.colaborador && feedback.colaborador.includes('-')) {
+        const parts = feedback.colaborador.split('-');
+        if (parts.length > 1) colaboradorNome = parts.slice(1).join('-').trim();
+      }
       doc.setFontSize(9);
       doc.setFont('helvetica', 'bold');
+      doc.setTextColor(33, 33, 33);
       doc.text('Colaborador:', margin, yPosition);
       doc.setFont('helvetica', 'normal');
-      
-      // Extrair nome do colaborador
-      let colaboradorNome = safeText(feedback.colaborador);
-      if (feedback.colaborador && typeof feedback.colaborador === 'string' && feedback.colaborador.includes('-')) {
-        const parts = feedback.colaborador.split('-');
-        if (parts.length > 1) {
-          colaboradorNome = parts.slice(1).join('-').trim();
-        }
-      }
-      
       const colaboradorTexto = doc.splitTextToSize(colaboradorNome, contentWidth / 2);
-      doc.text(colaboradorTexto, margin + 20, yPosition);
-      
-      // Tipo - USAR safeText() aqui
+      doc.text(colaboradorTexto, margin + 22, yPosition);
       doc.setFont('helvetica', 'bold');
       doc.text('Tipo:', margin + contentWidth / 2, yPosition);
       doc.setFont('helvetica', 'normal');
       doc.text(safeText(feedback.tipo), margin + contentWidth / 2 + 12, yPosition);
-      
       yPosition += Math.max(colaboradorTexto.length * 4, 6);
       
-      // Endereço WMS e Status - USAR safeText() aqui
+      // Endereço e Status
       doc.setFont('helvetica', 'bold');
       doc.text('Endereço WMS:', margin, yPosition);
       doc.setFont('helvetica', 'normal');
       doc.text(safeText(feedback.endereco), margin + 28, yPosition);
-      
       doc.setFont('helvetica', 'bold');
       doc.text('Status:', margin + contentWidth / 2, yPosition);
       doc.setFont('helvetica', 'normal');
       doc.text(safeText(feedback.status), margin + contentWidth / 2 + 15, yPosition);
-      
       yPosition += 6;
       
-      // Nota - Converter para número primeiro
+      // Nota
       doc.setFont('helvetica', 'bold');
       doc.text('Nota:', margin, yPosition);
-      doc.setFont('helvetica', 'bold');
       doc.setTextColor(229, 57, 53);
-      const nota = feedback.nota !== undefined ? Number(feedback.nota) : 0;
-      doc.text(`${nota}/10`, margin + 15, yPosition);
-      doc.setTextColor(33, 33, 33); // Resetar cor
-      
-      yPosition += 6;
-      
-      // Descrição - USAR safeText() aqui
-      let descricao = feedback.mensagem || feedback.descricao || 'Sem descrição';
-      
-      doc.setFontSize(8);
-      doc.setFont('helvetica', 'italic');
-      doc.setTextColor(100, 100, 100);
-      
-      const descricaoLines = doc.splitTextToSize(safeText(descricao), contentWidth - 10);
-      doc.text(descricaoLines, margin + 5, yPosition);
-      
-      yPosition += descricaoLines.length * 4 + 10;
+      doc.text(`${Number(feedback.nota) || 0}/10`, margin + 15, yPosition);
+      doc.setTextColor(33, 33, 33);
+      yPosition += 7;
+
+      // FIX: 3 novos campos no PDF
+      const campos = [
+        { label: '1. Causa Raiz:', valor: feedback.causaRaiz },
+        { label: '2. Ações e Acordo:', valor: feedback.acoesAcordo },
+        { label: '3. Plano de Acompanhamento:', valor: feedback.planoAcompanhamento }
+      ];
+
+      campos.forEach(campo => {
+        doc.setFontSize(8);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(60, 60, 60);
+        doc.text(campo.label, margin, yPosition);
+        yPosition += 4;
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(80, 80, 80);
+        const linhas = doc.splitTextToSize(safeText(campo.valor), contentWidth - 5);
+        // Verificar paginação antes de cada bloco de texto
+        if (yPosition + linhas.length * 4 > pageHeight - 20) {
+          doc.addPage();
+          yPosition = margin + 5;
+        }
+        doc.text(linhas, margin + 5, yPosition);
+        yPosition += linhas.length * 4 + 4;
+      });
       
       // Linha separadora
       doc.setDrawColor(224, 224, 224);
       doc.setLineWidth(0.2);
-      doc.line(margin, yPosition - 5, pageWidth - margin, yPosition - 5);
-    }
-    
-    // Adicionar estatísticas se tiver espaço
-    if (yPosition < pageHeight - 40) {
-      yPosition += 10;
-      
-      // Linha divisória para estatísticas
-      doc.setDrawColor(229, 57, 53);
-      doc.setLineWidth(0.3);
       doc.line(margin, yPosition, pageWidth - margin, yPosition);
-      yPosition += 10;
-      
-      // Estatísticas
-      doc.setFontSize(10);
-      doc.setFont('helvetica', 'bold');
-      doc.setTextColor(33, 33, 33);
-      doc.text('ESTATÍSTICAS', margin, yPosition);
-      
-      yPosition += 7;
-      
-      // Calcular estatísticas
-      const notas = feedbacksToExport.map(f => {
-        const nota = Number(f.nota);
-        return isNaN(nota) ? 0 : nota;
-      });
-      const media = notas.length > 0 ? notas.reduce((a, b) => a + b, 0) / notas.length : 0;
-      const maxNota = notas.length > 0 ? Math.max(...notas) : 0;
-      const minNota = notas.length > 0 ? Math.min(...notas) : 0;
-      
-      doc.setFontSize(9);
-      doc.setFont('helvetica', 'normal');
-      doc.text(`• Média de notas: ${media.toFixed(1)}/10`, margin, yPosition);
-      doc.text(`• Nota mais alta: ${maxNota}/10`, margin + contentWidth / 2, yPosition);
-      yPosition += 5;
-      
-      doc.text(`• Nota mais baixa: ${minNota}/10`, margin, yPosition);
-      doc.text(`• Feedbacks exportados: ${feedbacksToExport.length}`, margin + contentWidth / 2, yPosition);
+      yPosition += 6;
     }
     
-    // Rodapé
+    // Rodapé com paginação
     const totalPages = doc.internal.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
       doc.setFontSize(7);
       doc.setTextColor(150, 150, 150);
-      doc.text(
-        `Página ${i} de ${totalPages}`,
-        pageWidth / 2,
-        pageHeight - 10,
-        { align: 'center' }
-      );
+      doc.text(`Página ${i} de ${totalPages}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
     }
     
     loadingSwal.close();
     
-    // Nome do arquivo
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0];
-    const timeStr = now.getHours().toString().padStart(2, '0') + 
-                   now.getMinutes().toString().padStart(2, '0');
-    let fileName;
-    
-    // Limpar nome do usuário para nome de arquivo seguro
+    const timeStr = now.getHours().toString().padStart(2, '0') + now.getMinutes().toString().padStart(2, '0');
     const safeUserName = safeText(usuarioLogado?.nome || 'usuario')
       .replace(/\s+/g, '_')
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^\w\s]/gi, '');
     
-    if (exportType === 'current') {
-      fileName = `feedbacks_pagina_${currentPage}_${safeUserName}_${dateStr}_${timeStr}.pdf`;
-    } else {
-      fileName = `feedbacks_todos_${safeUserName}_${dateStr}_${timeStr}.pdf`;
-    }
+    const fileName = exportType === 'current'
+      ? `feedbacks_pagina_${currentPage}_${safeUserName}_${dateStr}_${timeStr}.pdf`
+      : `feedbacks_todos_${safeUserName}_${dateStr}_${timeStr}.pdf`;
     
     doc.save(fileName);
     
     Swal.fire({
       icon: 'success',
       title: 'PDF Gerado!',
-      html: `<div style="text-align: left; padding: 10px;">
-              <p><strong>Arquivo:</strong> ${fileName}</p>
-              <p><strong>Feedbacks exportados:</strong> ${feedbacksToExport.length}</p>
-              <p><strong>Tipo de exportação:</strong> ${exportType === 'current' ? 'Página atual' : 'Todos os feedbacks'}</p>
-              ${exportType === 'current' ? `<p><strong>Página:</strong> ${currentPage}</p>` : ''}
-              <p style="font-size: 12px; color: #666; margin-top: 10px;">
-                <i class="fas fa-info-circle"></i> O arquivo foi baixado automaticamente.
-              </p>
-            </div>`,
-      confirmButtonColor: '#4caf50',
-      width: '500px'
+      html: `<p><strong>Arquivo:</strong> ${fileName}</p>
+             <p><strong>Feedbacks exportados:</strong> ${feedbacksToExport.length}</p>`,
+      confirmButtonColor: '#4caf50'
     });
     
   } catch (error) {
     console.error('Erro ao gerar PDF:', error);
-    console.error('Stack trace:', error.stack);
     loadingSwal.close();
-    
     Swal.fire({
       icon: 'error',
       title: 'Erro ao Gerar PDF',
-      html: `<div style="text-align: left; padding: 10px;">
-              <p>Ocorreu um erro ao gerar o arquivo PDF.</p>
-              <p><strong>Detalhes:</strong> ${error.message}</p>
-              <p><strong>Solução:</strong> Verifique se todos os campos dos feedbacks contêm dados válidos.</p>
-              ${error.message.includes('200') ? 
-                `<p style="color: #d32f2f; font-size: 12px; background: #ffebee; padding: 8px; border-radius: 4px;">
-                  <strong>Erro específico:</strong> O valor "200" foi encontrado em algum campo numérico.<br>
-                  Certifique-se de que todos os valores numéricos são tratados corretamente.
-                </p>` : ''}
-            </div>`,
-      confirmButtonColor: '#e53935',
-      width: '550px'
+      html: `<p>Ocorreu um erro ao gerar o arquivo PDF.</p><p><strong>Detalhes:</strong> ${error.message}</p>`,
+      confirmButtonColor: '#e53935'
     });
   }
 }
-
 
 // ===== EVENTOS ADICIONAIS =====
 document.addEventListener('keydown', function(e) {
@@ -1967,7 +1729,6 @@ document.getElementById('confirmationModal').addEventListener('click', function(
   }
 });
 
-// Placeholder dinâmico para gestor
 document.getElementById('gestor').addEventListener('focus', function() {
   if (usuarioLogado && !this.value) {
     this.placeholder = `Ex: ${usuarioLogado.nome} (se for você)`;
@@ -1978,7 +1739,6 @@ document.getElementById('gestor').addEventListener('blur', function() {
   this.placeholder = "Quem está aplicando o feedback?";
 });
 
-// Event listener para Enter no login
 document.getElementById('loginEmail').addEventListener('keypress', function(e) {
   if (e.key === 'Enter') {
     e.preventDefault();
